@@ -3,7 +3,7 @@
 Built with Claude Code
 
 A Space Engineers 2 prototype plugin that adds the **Oxygen Farm**, after the block of that name in Space Engineers 1:
-kelp in a lit glass tube of water that makes oxygen from nothing but electricity.
+kelp in a lit glass tube of water that makes oxygen from sunlight and electricity.
 
 ## Before you run it
 
@@ -21,8 +21,8 @@ in it, and saving then makes that permanent. The rest of the ship is untouched.
 2. Double-click `launch.cmd`. It finds Space Engineers 2 through Steam and starts it with the plugin.
    If it can't find Steam, run `.\find-game.ps1 -SteamDir "<folder containing steam.exe>"` once in PowerShell.
 3. Load a world, open the build menu and find the **Oxygen Farm** (Production > Gases).
-4. Put it on top of a conveyor, so that the port in the middle of its underside meets it, and lead the conveyor to an
-   oxygen tank that isn't full. The grid needs power.
+4. Put it in the open, where the sun reaches it, on top of a conveyor, so that the port in the middle of its underside
+   meets it. Lead the conveyor to an oxygen tank that isn't full. The grid needs power.
 5. Look at the terminal on the front of the farm's base and press the use key. On the **Control** page, below the on/off switch, it says how much
    oxygen it makes, how full the connected tanks are and how long filling them takes.
 6. Switch it off: the lamps go out, the bubbles stop, and so does the oxygen.
@@ -45,10 +45,13 @@ argument, so list several plugins in it with `;` between them:
   connects; it can't be opened by hand.
 - Three farms make a little more than one player uses.
 - The oxygen goes into the tanks on the farm's conveyors, also those of grids joined to them by conveyor. Seats connected to them can use it too.
+- It needs sunlight. At night, or with something between the sun and the whole tube, it makes no oxygen and its terminal
+  says NO SUNLIGHT. The sun reaching part of the tube is enough for the full 40%. Light is judged as for the game's solar
+  panels, about once a second. Lamps and other artificial light don't count.
 - No power, switched off, or not built far enough: no oxygen.
 - It works without the optional glass. The water and the kelp appear when the farm is built far enough to work.
-- The farm draws its 20 kW whenever it is switched on, also when the tanks are full.
-- **It is slow.** A large tank holds 8,000 L, and one farm needs about 4.6 days of play to fill it. That is what 40% of
+- The farm draws its 20 kW whenever it is switched on, also when the tanks are full or the sun is away.
+- **It is slow.** A large tank holds 8,000 L, and one farm needs about 4.6 days of sunlight to fill it. That is what 40% of
   one player's breathing comes to. To see it at work, watch the litres on the Control page or use `SpeedUp` below.
 
 ## Keys
@@ -66,9 +69,10 @@ Put a `tuning.json` next to `SE2OxygenFarm.dll` to change these while the game r
 ## Known limits
 
 - Prototype, made for single player.
-- In someone else's game, only the host sees the farm's status on the Control page.
-- The picture on the terminal's screen only tells working from offline. The real numbers are on the Control page.
-- Farms need no light and no ice, unlike the Space Engineers 1 block, which needed sunlight.
+- In someone else's game, a farm looks lit even when it has no sun, and only the host sees the farm's status on the Control page.
+- The picture on the terminal's screen only tells working, no sunlight and offline apart. The real numbers are on the Control page.
+- The angle of the sun and the weather make no difference, unlike for solar panels.
+- The farm needs no ice.
 - Built against Space Engineers 2 4.1.1.97 (Steam). A game update can break it.
 
 ## Logs

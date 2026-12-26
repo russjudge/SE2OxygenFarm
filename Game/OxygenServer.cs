@@ -4,6 +4,7 @@ using Keen.Game2.Simulation.WorldObjects.CubeBlocks.ResourceDistribution.Resourc
 using Keen.Game2.Simulation.WorldObjects.CubeGrids.ResourceDistribution;
 using Keen.Game2.Simulation.WorldObjects.CubeGrids.ResourceDistribution.Conveyors;
 using Keen.Game2.Simulation.WorldObjects.CubeGrids.ResourceDistribution.Resources;
+using Keen.VRage.Core.Game.Data;
 using Keen.VRage.Core.Game.Extensions;
 using Keen.VRage.Core.Game.Systems;
 using Keen.VRage.DCS.Components;
@@ -16,7 +17,7 @@ using SE2Core;
 namespace SE2OxygenFarm.Game;
 
 /// <summary>
-/// Lets every farm that is built, switched on and has power offer oxygen to the conveyors it is connected to, as the
+/// Lets every farm that is built, switched on, has power and stands in the sun offer oxygen to the conveyors it is connected to, as the
 /// O2/H2 generator does. The game does the rest: it fills the tanks on those conveyors with it, or hands it to a seat.
 /// The 20 kW is an ordinary powered block's: the game takes it and says whether there was enough.
 /// </summary>
@@ -26,13 +27,19 @@ internal static class OxygenServer
         PlayersLifeSupport = new("00da143c-80aa-4695-ad28-a4ff7646bdbc");
     private const ushort Priority = 10;      // like the O2/H2 generator: before anything is taken from a tank
     private const double UsualUse = 0.05;    // litres a second, in case the game's own number can't be found
-    private const int LookEvery = 15;
+    private const int LookEvery = 15, TellEvery = 10;
 
     private static readonly Dictionary<object, int> Misses = new();
     private static Session? _server;
     private static ResourceTypeDefinition? _oxygen;
     private static double _playerUses = UsualUse;
     private static long _tick;
+    private static SunWatch? _sun;
+
+    /// <summary>For the client, which has its own copy of every ship: where each farm is and whether the sun shines on it.</summary>
+    internal readonly record struct SunAt(Vector3D Place, BoundingBoxI Cells, bool Sunny);
+    private static volatile SunAt[] _sunOn = [];
+    public static SunAt[] SunOn => _sunOn;
     private static bool _said;
 
     public static void Leave()
@@ -42,6 +49,8 @@ internal static class OxygenServer
         _server = null;
         _oxygen = null;
         _said = false;
+        _sun = null;
+        _sunOn = [];
         Misses.Clear();
         FarmBoard.Found = new Dictionary<object, FarmView>();
     }
@@ -53,17 +62,28 @@ internal static class OxygenServer
             Leave();
             _server = server;
             Look();
+            _sun = new SunWatch(server);
         }
         if (_oxygen == null)
             return;
         double rate = Output.Rate(_playerUses, Tuning.Current);
+        int number = 0;
+        bool tell = _tick % TellEvery == 0;
+        List<SunAt>? told = null;
         foreach (var farm in Farms.Server)
         {
+            number++;
             var block = farm.Block;
             if (!ReferenceEquals(block.Entity.Scene, server.Scene))
                 continue;    // of a world that is being left
-            Offer(server, farm, block.Functional && block.Enabled && block.Supplied ? rate : 0);
+            if (block.Functional)
+                _sun!.Look(farm, _tick, number);
+            Offer(server, farm, block.Functional && block.Enabled && block.Supplied && farm.Sunny ? rate : 0);
+            if (tell && farm.Looked >= Sunlight.Points && block.Entity.TryGet<CubeBlockComponent>() is { } cube)
+                (told ??= []).Add(new SunAt(block.Entity.Data.GetWorldTransform().Position, cube.AABB, farm.Sunny));
         }
+        if (tell)
+            _sunOn = told?.ToArray() ?? [];
         if (_tick++ % LookEvery == 0)
             Answer(server, rate);
     }
@@ -161,6 +181,6 @@ internal static class OxygenServer
                     room += (double)tank.MaxChargeValue;
                 }
         }
-        return Output.Describe(block.Functional, block.Enabled, block.Supplied, rate, making, _playerUses, tanks, litres, room);
+        return Output.Describe(block.Functional, block.Enabled, block.Supplied, farm.Sunny || farm.Looked < Sunlight.Points, rate, making, _playerUses, tanks, litres, room);
     }
 }

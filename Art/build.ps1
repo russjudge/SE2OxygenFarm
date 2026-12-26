@@ -11,7 +11,7 @@ $python = (Get-ChildItem (Split-Path $Blender) -Filter python.exe -Recurse | Sel
 dotnet build ModelBuilder -v q -nologo; if ($LASTEXITCODE) { throw 'ModelBuilder does not compile' }
 $tool = "$env:TEMP\se2-oxygenfarm-modelbuilder\bin\net9.0\ModelBuilder.dll"
 dotnet $tool $game block "$work\fbx" "$content\Models"; if ($LASTEXITCODE) { throw 'the block model failed' }
-foreach ($s in @('On', '21'), @('Off', '22')) {
+foreach ($s in @('On', '21'), @('Off', '22'), @('Night', '23')) {
     dotnet $tool $game life "$work\OxygenFarmLife.mesh" "$content\Models\OxygenFarmLife_$($s[0]).vrm" "e7a35c18-4d92-4f60-8b1e-52c96d0f00$($s[1])"; if ($LASTEXITCODE) { throw 'the kelp model failed' } }
 & $python make_icon.py "$work\icon.raw" "$content\Icons\OxygenFarm750_Icon.png"; if ($LASTEXITCODE) { throw 'the icon failed' }
 & $python make_definitions.py $content; if ($LASTEXITCODE) { throw 'the definitions failed' }

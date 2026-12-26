@@ -19,21 +19,26 @@ using SE2Core;
 
 namespace SE2OxygenFarm.Game;
 
+/// <summary>Working; has power but no sun; no power or switched off. Named like the models' files.</summary>
+internal enum KelpLook { On, Night, Off }
+
 /// <summary>
 /// What is inside the tube: sand, swaying kelp, rising bubbles and the lamps. The block itself is drawn by the game; this
-/// is a model of its own because it moves. With power the lamps are lit and the bubbles rise; without, the lamps are dark
-/// and the kelp hangs almost still.
+/// is a model of its own because it moves. With power and sun the lamps are lit and the bubbles rise; without either, the
+/// lamps are dark and the kelp hangs almost still.
 /// </summary>
 internal static class KelpView
 {
     private const float ChangeSeconds = 2.5f;     // from still to moving
+    private const int SunEvery = 10;             // ticks between two questions whether the sun shines on a farm
     private const int EveryTickFor = 30;          // more farms than this take turns moving their kelp
 
     private sealed class Shown
     {
         public RootEntity Root;
         public ModelEntity Model;
-        public bool Lit, Seen;
+        public KelpLook Look;
+        public bool Seen, Sunny = true;
         public double Time;
         public float Rest;                        // 0 = growing, 1 = at rest
     }
@@ -67,19 +72,22 @@ internal static class KelpView
             i++;
             if (!ReferenceEquals(block.Entity.Scene, client.Scene) || !block.Functional || !Alive(block.Entity))
                 continue;
-            bool lit = block.Enabled && block.Supplied;
-            if (!All.TryGetValue(block, out var s))
-                All[block] = s = Make(block, lit, i);
-            else if (s.Lit != lit)
+            bool power = block.Enabled && block.Supplied, known = All.TryGetValue(block, out var s);
+            bool sunny = known && (_tick + i) % SunEvery != 0 ? s!.Sunny : InTheSun(block);
+            var look = !power ? KelpLook.Off : sunny ? KelpLook.On : KelpLook.Night;
+            if (!known)
+                All[block] = s = Make(block, look, i);
+            else if (s!.Look != look)
             {
                 s.Model.Dispose();
-                s.Model = Model(s.Root, lit);
-                s.Lit = lit;
+                s.Model = Model(s.Root, look);
+                s.Look = look;
             }
-            s.Seen = true;
+            s!.Seen = true;
+            s.Sunny = sunny;
             s.Root.UpdateTransform(block.Entity.Data.GetWorldTransform());
             s.Time += dt * Tuning.Current.AnimationSpeed;
-            s.Rest = Math.Clamp(s.Rest + (lit ? -dt : dt) / ChangeSeconds, 0, 1);
+            s.Rest = Math.Clamp(s.Rest + (look == KelpLook.On ? -dt : dt) / ChangeSeconds, 0, 1);
             if ((_tick + i) % turns == 0)
                 Pose(s);
         }
@@ -95,26 +103,41 @@ internal static class KelpView
             }
     }
 
+    /// <summary>What the server found out about this farm. The two copies of a ship share no id: the same cells in the grid,
+    /// and of those the nearest. In someone else's game nobody tells, and the farm looks as if in the sun.</summary>
+    private static bool InTheSun(PowerableBlockComponent block)
+    {
+        if (block.Entity.TryGet<CubeBlockComponent>() is not { } cube)
+            return true;
+        var here = block.Entity.Data.GetWorldTransform().Position;
+        bool sunny = true;
+        double best = 100 * 100;
+        foreach (var s in OxygenServer.SunOn)
+            if (s.Cells.Min == cube.AABB.Min && s.Cells.Max == cube.AABB.Max && Vector3D.DistanceSquared(s.Place, here) is var d && d < best)
+                (best, sunny) = (d, s.Sunny);
+        return sunny;
+    }
+
     private static bool Alive(Entity e) => e.CompositionData != null && e.Data.Scene is { } scene && scene.IsEntityAlive(e.DEntity) && !e.Data.Has<StagingTag>();
 
-    private static Shown Make(PowerableBlockComponent block, bool lit, int number)
+    private static Shown Make(PowerableBlockComponent block, KelpLook look, int number)
     {
         _clip ??= KelpClip.Read(Path.Combine(FarmBlock.Folder, "OxygenFarmLife.anim"));
-        var s = new Shown { Lit = lit, Rest = lit ? 0 : 1, Time = number * 3.7 };     // neighbours don't sway in step
+        var s = new Shown { Look = look, Rest = look == KelpLook.On ? 0 : 1, Time = number * 3.7 };     // neighbours don't sway in step
         s.Root = RenderEngineComponent.Instance.RenderContracts.CreateRootEntity("Oxygen Farm", block.Entity.Data.GetWorldTransform());
-        s.Model = Model(s.Root, lit);
+        s.Model = Model(s.Root, look);
         Pose(s);
         if (!_said)
         {
             _said = true;
-            Log.Write($"First kelp drawn: {_clip.Bones} bones, {(lit ? "lit" : "dark")}.");
+            Log.Write($"First kelp drawn: {_clip.Bones} bones, {look}.");
         }
         return s;
     }
 
-    private static ModelEntity Model(RootEntity root, bool lit)
+    private static ModelEntity Model(RootEntity root, KelpLook look)
     {
-        Guid model = FarmBlock.Life(lit);
+        Guid model = FarmBlock.Life(look);
         return RenderEngineComponent.Instance.RenderContracts.CreateModelEntity("Oxygen Farm kelp", new ResourceHandle(in model), RelativeTransform.Identity, root, RenderFlags.Visible);
     }
 

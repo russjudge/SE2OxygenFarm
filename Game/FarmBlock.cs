@@ -43,8 +43,8 @@ internal static class FarmBlock
     /// <summary>Is this the farm's block definition?</summary>
     public static bool IsFarm(Guid blockDefinition) => _blocks.Contains(blockDefinition);
 
-    /// <summary>The kelp, sand and lamps inside the tube, lit or dark.</summary>
-    public static Guid Life(bool lit) => _entries.First(e => e.File == $"Models/OxygenFarmLife_{(lit ? "On" : "Off")}.vrm").Id;
+    /// <summary>The kelp, sand and lamps inside the tube, as it looks at work, without sun, or without power.</summary>
+    public static Guid Life(KelpLook look) => _entries.First(e => e.File == $"Models/OxygenFarmLife_{look}.vrm").Id;
 
     public static void Declare(Feature f)
     {

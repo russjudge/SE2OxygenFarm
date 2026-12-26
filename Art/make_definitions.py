@@ -4,8 +4,8 @@ Run again after changing a name, the recipe or the construction stages. The GUID
 import json, math, os, sys
 
 OUT, STEM, NAME, TITLE = sys.argv[1], "e7a35c18-4d92-4f60-8b1e-52c96d0f", "OxygenFarm750", "Oxygen Farm"
-DESCRIPTION = ("Kelp in a tube of water makes oxygen from electricity alone. One farm covers 40% of what an engineer breathes. "
-               "Its terminal is on the front of the base. Connect the conveyor port on its underside to an oxygen tank. It needs 20 kW; without power it makes nothing. "
+DESCRIPTION = ("Kelp in a tube of water makes oxygen from sunlight and electricity. One farm covers 40% of what an engineer breathes. "
+               "Its terminal is on the front of the base. Connect the conveyor port on its underside to an oxygen tank. It needs 20 kW; without power or sunlight it makes nothing. "
                "Other blocks attach to the bottom cube only, not to the tube.")
 KILOWATTS, PCU = 20, 25
 TERM_W, TERM_LOW, TERM_HIGH = 0.76, 0.94, 2.18      # the terminal on the front: half its width, lower and upper edge above the ground
@@ -59,9 +59,9 @@ def write(guid, file, type_, value, origin, bundles=V23):
 os.makedirs(OUT, exist_ok=True)
 KIND, GROUP = ours(1), ours(2)
 binding, server, client, server_comp, client_comp, block, model, recipe, density, node = (ours(i) for i in range(3, 13))
-WATER, LIFE_ON, LIFE_OFF = ours(0x20), ours(0x21), ours(0x22)      # the water's GUID is also in Art/ModelBuilder/Builder.cs
-whole, fractured, bent, icon, life_on, life_off = (ours(i) for i in range(0x40, 0x46))
-nr, on_cm, on_add, off_cm, off_add, water_cm, water_nr, water_add = (ours(i) for i in range(0x50, 0x58))
+WATER, LIFE_ON, LIFE_OFF, LIFE_NIGHT = ours(0x20), ours(0x21), ours(0x22), ours(0x23)      # the water's GUID is also in Art/ModelBuilder/Builder.cs
+whole, fractured, bent, icon, life_on, life_off, life_night = (ours(i) for i in range(0x40, 0x47))
+nr, on_cm, on_add, off_cm, off_add, water_cm, water_nr, water_add, night_cm, night_add = (ours(i) for i in range(0x50, 0x5A))
 
 write(binding, f"{NAME}.def", "VRage:Keen.VRage.Multiplayer.Data.PrefabBindingDefinitionObjectBuilder", {"ServerComposite": server_comp, "ClientPrefab": client}, "e90997d9-6c5d-4493-ba8b-8bda08151bed")
 # The model has no separate fracture pieces, so the "breakable" part goes, as in the stock 25 cm Sensor. A conveyor part comes in.
@@ -123,12 +123,13 @@ write(GROUP, "OxygenFarm_BlockGroupDefinition.def", MENU + "BlockGroupDefinition
 look = lambda state, cm, n, add, shine: {"DefaultState": state, "PinTextures": False, "ColorMetalTexture": ref(cm), "NormalRoughnessTexture": ref(n), "ExtensionsTexture": ref(add), "EmissivityMultiplier": shine}
 write(LIFE_ON, "OxygenFarmLife_On.def", MATERIALS + "PBRMaterialDefinitionObjectBuilder", look(OPAQUE, on_cm, nr, on_add, 10), "material", VMAT)
 write(LIFE_OFF, "OxygenFarmLife_Off.def", MATERIALS + "PBRMaterialDefinitionObjectBuilder", look(OPAQUE, off_cm, nr, off_add, 10), "material", VMAT)
+write(LIFE_NIGHT, "OxygenFarmLife_Night.def", MATERIALS + "PBRMaterialDefinitionObjectBuilder", look(OPAQUE, night_cm, nr, night_add, 10), "material", VMAT)
 write(WATER, "FarmWater.def", MATERIALS + "PBRTransparentMaterialDefinitionObjectBuilder",
     {**look(SEE_THROUGH, water_cm, water_nr, water_add, 0), "SpecularBaseColor": {"PackedValue": 0x33FFFFFF}, "FresnelTightness": 0.001}, "transparent", VMAT)
 
 for g, file in ((whole, f"Models/{NAME}.vrm"), (fractured, f"Models/{NAME}_Fractured.vrm"), (bent, f"Models/{NAME}_Deformed.vrm"), (icon, f"Icons/{NAME}_Icon.png"),
-                (life_on, "Models/OxygenFarmLife_On.vrm"), (life_off, "Models/OxygenFarmLife_Off.vrm"), (nr, "Textures/OxygenFarmLife_nr.dds"),
-                (on_cm, "Textures/OxygenFarmLife_on_cm.dds"), (on_add, "Textures/OxygenFarmLife_on_add.dds"), (off_cm, "Textures/OxygenFarmLife_off_cm.dds"), (off_add, "Textures/OxygenFarmLife_off_add.dds"),
+                (life_on, "Models/OxygenFarmLife_On.vrm"), (life_off, "Models/OxygenFarmLife_Off.vrm"), (life_night, "Models/OxygenFarmLife_Night.vrm"), (nr, "Textures/OxygenFarmLife_nr.dds"),
+                (on_cm, "Textures/OxygenFarmLife_on_cm.dds"), (on_add, "Textures/OxygenFarmLife_on_add.dds"), (off_cm, "Textures/OxygenFarmLife_off_cm.dds"), (off_add, "Textures/OxygenFarmLife_off_add.dds"), (night_cm, "Textures/OxygenFarmLife_night_cm.dds"), (night_add, "Textures/OxygenFarmLife_night_add.dds"),
                 (water_cm, "Textures/FarmWater_cm.dds"), (water_nr, "Textures/FarmWater_nr.dds"), (water_add, "Textures/FarmWater_add.dds")):
     manifest.append((g, file, "file"))
 with open(os.path.join(OUT, "manifest.txt"), "w", encoding="utf-8", newline="\n") as f:

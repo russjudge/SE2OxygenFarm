@@ -10,3 +10,5 @@
 - A terminal with a screen and keyboard on the front of the base. It is the only part of the block the player can use;
   before, that was nearly the whole base. Only the terminal lights up when looked at. The screen says OFFLINE without power.
 - The conveyor port connects as before but can no longer be used by hand.
+- The farm needs sunlight: at night, or when the whole tube is in the shade, it makes no oxygen. Its lamps and bubbles stop,
+  the terminal says NO SUNLIGHT, and so does the Control page.

@@ -425,13 +425,13 @@ def linear(h):
 
 
 GLYPHS = {"O": "69996", "X": "99699", "Y": "99622", "G": "78B97", "E": "F8E8F", "N": "9DB99", "F": "F8E88", "A": "69F99", "R": "E9EA9", "M": "9FF99", "L": "8888F", "I": "72227",
-          "K": "9ACA9", "P": "E9E88", "W": "999F9", "D": "E999E", "S": "7861E", "T": "F2222", "V": "99966", "2": "E124F", "0": "69996", "4": "99F11", "%": "91249", " ": "00000"}
+          "K": "9ACA9", "P": "E9E88", "W": "999F9", "D": "E999E", "S": "7861E", "T": "F2222", "V": "99966", "2": "E124F", "0": "69996", "4": "99F11", "U": "99996", "H": "99F99", "%": "91249", " ": "00000"}
 
 
-def picture(on):
+def picture(state):
     """The terminal's screen, 384 x 192, top row first: (colour as the eye sees it, glow)."""
-    h, w = 192, 384
-    ink = linear("6dffd8") if on else linear("ff3b22")
+    h, w, on = 192, 384, state == "on"
+    ink = linear({"on": "6dffd8", "night": "ffb52e", "off": "ff3b22"}[state])
     colour = np.empty((h, w, 3), F)
     colour[:] = linear("0c4a48") if on else linear("0a0808")
     glow = np.full((h, w), 0.55 if on else 0.0, F)
@@ -451,7 +451,7 @@ def picture(on):
     text("OXYGEN FARM", 30, 28, 6)
     fill(30, 66, 354, 68)
     if on:
-        text("KELP", 30, 82, 4), text("LIT", 130, 82, 4), text("WATER", 30, 114, 4), text("OK", 150, 114, 4)
+        text("SUN", 30, 82, 4), text("OK", 110, 82, 4), text("WATER", 30, 114, 4), text("OK", 150, 114, 4)
         text("O2 40%", 30, 146, 4)
         green = linear("8cff5a")
         for i, x in enumerate((262, 288, 314, 338)):         # kelp, drawn as wavy stalks with leaves
@@ -462,13 +462,16 @@ def picture(on):
                 if (y + i * 5) % 14 < 3:
                     side = 1 if (y // 14) % 2 else -1
                     fill(min(s, s + side * 10), y, max(s, s + side * 10), y + 1, green)
+    elif state == "night":
+        text("NO SUNLIGHT", 30, 106, 6)
     else:
         text("OFFLINE", 72, 100, 8)
     return colour, glow
 
 
 def paint_life():
-    """Two sets: 'on' with glowing lamps and kelp that shines a little in their light, 'off' for a farm without power."""
+    """Three sets: 'on' with glowing lamps and kelp that shines a little in their light, 'night' for a farm without sun,
+    'off' for one without power."""
     v, u = np.mgrid[0:SIZE, 0:SIZE].astype(F) / SIZE
     v = 1 - v - 1 / SIZE      # row 0 is the top
     col, rough, height = np.zeros((SIZE, SIZE, 3), F), np.full((SIZE, SIZE), 0.7, F), np.zeros((SIZE, SIZE), F)
@@ -522,16 +525,16 @@ def paint_life():
     out = {}
     nr = np.concatenate([normal[..., :1] * 0.498 + 0.498, -normal[..., 1:2] * 0.498 + 0.498, normal[..., 2:] * 0.5 + 0.5, rough[..., None]], -1)
     out["nr"] = nr.astype(F)
-    for state in ("on", "off"):
+    for state in ("on", "night", "off"):
         c, g = colour.copy(), glow.copy()
-        if state == "off":
+        if state != "on":
             c[lamp], g[lamp] = (0.45, 0.44, 0.42), 0
-            c[sign], g[sign] = (0.95, 0.12, 0.06), 1.0
+            c[sign], g[sign] = (0.95, 0.12, 0.06) if state == "off" else (1.0, 0.62, 0.10), 1.0
             g[~sign] = 0
         else:
             # only the lamps are really bright; the rest reflects them
             g[(g < 1)] *= 0.16
-        seen, shine = picture(state == "on")
+        seen, shine = picture(state)
         seen = np.where(seen <= 0.0031308, seen * 12.92, 1.055 * np.maximum(seen, 1e-6) ** (1 / 2.4) - 0.055)
         c[display], g[display] = seen.reshape(-1, 3), np.where(shine < 1, shine * 0.16, 0.6).reshape(-1)
         out["cm_" + state] = np.concatenate([np.clip(c, 0, 1), np.zeros_like(c[..., :1])], -1).astype(F)
@@ -909,7 +912,7 @@ def main():
 
     maps = paint_life()
     gf.write_dds(os.path.join(textures, LIFE + "_nr.dds"), maps["nr"], False)
-    for s in ("on", "off"):
+    for s in ("on", "night", "off"):
         gf.write_dds(os.path.join(textures, f"{LIFE}_{s}_cm.dds"), maps["cm_" + s], True)
         gf.write_dds(os.path.join(textures, f"{LIFE}_{s}_add.dds"), maps["add_" + s], False)
     # Water: the colour is what it adds to the picture (the shader wants it multiplied by the opacity), the last map's alpha its opacity.
@@ -961,6 +964,10 @@ def main():
         cam.location, cam.rotation_euler = target + v * reach * far, (-v).to_track_quat("-Z", "Y").to_euler()
         scene.frame_set(f)
         shoot(scene, os.path.join(preview, name + ".png"), w, h)
+    for state in ("night", "off"):      # the last view again, without sun and without power
+        life[0].data.materials[0] = life_material(maps, state)
+        shoot(scene, os.path.join(preview, f"terminal_{state}.png"), 800, 700)
+    life[0].data.materials[0] = on
     v = Vector((0.62, -0.93, 0.50)).normalized()
     cam.location, cam.rotation_euler = middle + v * 8 * 2.45, (-v).to_track_quat("-Z", "Y").to_euler()
     scene.frame_set(40)

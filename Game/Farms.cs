@@ -17,6 +17,12 @@ internal sealed class ServerFarm(PowerableBlockComponent block)
     public Session? Home;
     /// <summary>Litres a second it offers now; 0 is none.</summary>
     public double Offers;
+
+    /// <summary>Does the sun shine on it? Set by SunWatch, with what it needs in between: how many looks so far, which
+    /// points were in the sun, and the question that is still open.</summary>
+    public bool Sunny;
+    public int Looked, SunOn, AskedPoint;
+    public Keen.VRage.Library.Threading.Task<bool>? Asked;
 }
 
 /// <summary>The farms that are in the world, one list for the server's blocks and one for the client's.</summary>

@@ -13,6 +13,7 @@ e7a35c18-4d92-4f60-8b1e-52c96d0f0001 | OxygenFarm_BlockKindDefinition.def | kind
 e7a35c18-4d92-4f60-8b1e-52c96d0f0002 | OxygenFarm_BlockGroupDefinition.def | group
 e7a35c18-4d92-4f60-8b1e-52c96d0f0021 | OxygenFarmLife_On.def | material
 e7a35c18-4d92-4f60-8b1e-52c96d0f0022 | OxygenFarmLife_Off.def | material
+e7a35c18-4d92-4f60-8b1e-52c96d0f0023 | OxygenFarmLife_Night.def | material
 e7a35c18-4d92-4f60-8b1e-52c96d0f0020 | FarmWater.def | transparent
 e7a35c18-4d92-4f60-8b1e-52c96d0f0040 | Models/OxygenFarm750.vrm | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0041 | Models/OxygenFarm750_Fractured.vrm | file
@@ -20,11 +21,14 @@ e7a35c18-4d92-4f60-8b1e-52c96d0f0042 | Models/OxygenFarm750_Deformed.vrm | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0043 | Icons/OxygenFarm750_Icon.png | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0044 | Models/OxygenFarmLife_On.vrm | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0045 | Models/OxygenFarmLife_Off.vrm | file
+e7a35c18-4d92-4f60-8b1e-52c96d0f0046 | Models/OxygenFarmLife_Night.vrm | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0050 | Textures/OxygenFarmLife_nr.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0051 | Textures/OxygenFarmLife_on_cm.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0052 | Textures/OxygenFarmLife_on_add.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0053 | Textures/OxygenFarmLife_off_cm.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0054 | Textures/OxygenFarmLife_off_add.dds | file
+e7a35c18-4d92-4f60-8b1e-52c96d0f0058 | Textures/OxygenFarmLife_night_cm.dds | file
+e7a35c18-4d92-4f60-8b1e-52c96d0f0059 | Textures/OxygenFarmLife_night_add.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0055 | Textures/FarmWater_cm.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0056 | Textures/FarmWater_nr.dds | file
 e7a35c18-4d92-4f60-8b1e-52c96d0f0057 | Textures/FarmWater_add.dds | file

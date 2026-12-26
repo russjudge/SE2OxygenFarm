@@ -8,7 +8,7 @@
   "$Value": {
     "Guid": "e7a35c18-4d92-4f60-8b1e-52c96d0f0001",
     "Name": "Oxygen Farm",
-    "Description": "Kelp in a tube of water makes oxygen from electricity alone. One farm covers 40% of what an engineer breathes. Its terminal is on the front of the base. Connect the conveyor port on its underside to an oxygen tank. It needs 20 kW; without power it makes nothing. Other blocks attach to the bottom cube only, not to the tube.",
+    "Description": "Kelp in a tube of water makes oxygen from sunlight and electricity. One farm covers 40% of what an engineer breathes. Its terminal is on the front of the base. Connect the conveyor port on its underside to an oxygen tank. It needs 20 kW; without power or sunlight it makes nothing. Other blocks attach to the bottom cube only, not to the tube.",
     "OrderingPriority": 0,
     "BlockGroups": [
       {

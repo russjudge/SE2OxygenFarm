@@ -8,7 +8,7 @@ namespace SE2OxygenFarm;
 /// <summary>
 /// SE2 prototype: Oxygen Farm.
 ///
-/// A 2.5 x 7.5 m block with kelp growing in a glass tube of water. With power (20 kW) it puts oxygen into the conveyors
+/// A 2.5 x 7.5 m block with kelp growing in a glass tube of water. With power (20 kW) and sunlight it puts oxygen into the conveyors
 /// it is connected to, 40% of what one player breathes, and the game fills the oxygen tanks there with it. The block is
 /// added to the game's definitions as they load; the kelp is a model of its own, moved by this plugin.
 ///
