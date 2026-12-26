@@ -1,0 +1,28 @@
+{
+  "$Bundles": {
+    "Game2": "2.3.0.1331",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.1331"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e7a35c18-4d92-4f60-8b1e-52c96d0f0008",
+    "UIData": {
+      "Name": "Oxygen Farm",
+      "Icon": "{G}e7a35c18-4d92-4f60-8b1e-52c96d0f0043"
+    },
+    "PlacerDefinition": "8ce22345-33c1-4eaf-98bf-4d0d687e2b83",
+    "MountPointGeneratorSettings": {
+      "Directions": "Forward, Backward, Left, Right, Down"
+    },
+    "Density": "e7a35c18-4d92-4f60-8b1e-52c96d0f000b",
+    "Recipe": "e7a35c18-4d92-4f60-8b1e-52c96d0f000a",
+    "RecipeEfficiency": "30e09afc-4437-49fe-aff5-54553d05d3c4",
+    "BlockKind": "e7a35c18-4d92-4f60-8b1e-52c96d0f0001",
+    "PCU": 25,
+    "ConsumedResource": {
+      "Type": "bcded093-f5c0-4997-af3a-a6fbd853ad66",
+      "Amount": 20
+    }
+  }
+}

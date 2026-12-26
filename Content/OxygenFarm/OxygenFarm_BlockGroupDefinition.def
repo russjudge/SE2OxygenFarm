@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "Game2": "2.3.0.1331",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "2.3.0.1331"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockGroupDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e7a35c18-4d92-4f60-8b1e-52c96d0f0002",
+    "Name": "Oxygen Farm",
+    "Order": 50,
+    "Subcategories": [
+      {
+        "Key": "e7a35c18-4d92-4f60-8b1e-52c96d0f8051",
+        "Value": "895ed2ae-7c21-4c0c-a01c-64770abfae49"
+      }
+    ],
+    "BlockKinds": []
+  }
+}
